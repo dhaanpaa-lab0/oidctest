@@ -1,0 +1,155 @@
+package views
+
+templ ConfigEditor(config map[string]string, message string, isError bool) {
+	<!DOCTYPE html>
+	<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<title>OIDC Configuration Editor</title>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/slate/bootstrap.min.css"/>
+	</head>
+	<body>
+		<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+			<div class="container-fluid">
+				<a class="navbar-brand" href="/">OIDC Test Application</a>
+			</div>
+		</nav>
+		<div class="container py-4">
+			<div class="row justify-content-center">
+				<div class="col-lg-8">
+					<div class="card shadow">
+						<div class="card-header bg-primary">
+							<h1 class="h3 mb-0">OIDC Configuration Editor</h1>
+						</div>
+						<div class="card-body">
+							<div class="alert alert-warning" role="alert">
+								<strong>⚠️ Important:</strong> Changes will be written to the .env file.
+								You may need to restart the application for some changes to take effect.
+							</div>
+
+							if message != "" {
+								if isError {
+									<div class="alert alert-danger alert-dismissible fade show" role="alert">
+										{ message }
+										<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+									</div>
+								} else {
+									<div class="alert alert-success alert-dismissible fade show" role="alert">
+										{ message }
+										<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+									</div>
+								}
+							}
+
+							<form method="POST" action="/admin/config">
+								<div class="mb-3">
+									<label for="issuer" class="form-label fw-bold">
+										OIDC Issuer URL
+									</label>
+									<small class="form-text text-muted d-block mb-2">
+										The base URL of your OIDC provider (e.g., http://localhost:5556/dex)
+									</small>
+									<input type="text" class="form-control font-monospace" id="issuer" name="OIDC_ISSUER" value={ config["OIDC_ISSUER"] } required/>
+								</div>
+
+								<div class="mb-3">
+									<label for="clientid" class="form-label fw-bold">
+										Client ID
+									</label>
+									<small class="form-text text-muted d-block mb-2">
+										The client ID registered with your OIDC provider
+									</small>
+									<input type="text" class="form-control font-monospace" id="clientid" name="OIDC_CLIENT_ID" value={ config["OIDC_CLIENT_ID"] } required/>
+								</div>
+
+								<div class="mb-3">
+									<label for="clientsecret" class="form-label fw-bold">
+										Client Secret
+									</label>
+									<small class="form-text text-muted d-block mb-2">
+										The client secret for your application
+									</small>
+									<input type="password" class="form-control font-monospace" id="clientsecret" name="OIDC_CLIENT_SECRET" value={ config["OIDC_CLIENT_SECRET"] } required/>
+								</div>
+
+								<div class="mb-3">
+									<label for="redirect" class="form-label fw-bold">
+										Redirect URI
+									</label>
+									<small class="form-text text-muted d-block mb-2">
+										The callback URL registered with your provider (e.g., http://localhost:3000/auth/callback)
+									</small>
+									<input type="text" class="form-control font-monospace" id="redirect" name="OIDC_REDIRECT_URI" value={ config["OIDC_REDIRECT_URI"] } required/>
+								</div>
+
+								<div class="mb-3">
+									<label for="scopes" class="form-label fw-bold">
+										Scopes
+									</label>
+									<small class="form-text text-muted d-block mb-2">
+										Space-separated list of OAuth2 scopes (e.g., "openid profile email")
+									</small>
+									<input type="text" class="form-control font-monospace" id="scopes" name="OIDC_SCOPES" value={ config["OIDC_SCOPES"] }/>
+								</div>
+
+								<div class="mb-3">
+									<label for="sessionsecret" class="form-label fw-bold">
+										Session Secret
+									</label>
+									<small class="form-text text-muted d-block mb-2">
+										Random secret key for session encryption (minimum 32 characters)
+									</small>
+									<input type="password" class="form-control font-monospace" id="sessionsecret" name="SESSION_SECRET" value={ config["SESSION_SECRET"] } required/>
+								</div>
+
+								<div class="mb-3">
+									<label for="maxage" class="form-label fw-bold">
+										Session Max Age (seconds)
+									</label>
+									<small class="form-text text-muted d-block mb-2">
+										How long sessions remain valid (default: 86400 = 24 hours)
+									</small>
+									<input type="text" class="form-control font-monospace" id="maxage" name="SESSION_MAX_AGE" value={ config["SESSION_MAX_AGE"] }/>
+								</div>
+
+								<div class="mb-4">
+									<label for="port" class="form-label fw-bold">
+										Server Port
+									</label>
+									<small class="form-text text-muted d-block mb-2">
+										Port the application runs on (default: 3000)
+									</small>
+									<input type="text" class="form-control font-monospace" id="port" name="PORT" value={ config["PORT"] }/>
+								</div>
+
+								<div class="d-grid gap-2 d-md-flex">
+									<button type="submit" class="btn btn-primary btn-lg flex-grow-1">Save Configuration</button>
+									<a href="/" class="btn btn-secondary btn-lg">Cancel</a>
+								</div>
+							</form>
+
+							<hr class="my-4"/>
+
+							<div class="card bg-dark">
+								<div class="card-body">
+									<h5 class="card-title">Testing Your Configuration</h5>
+									<p class="card-text mb-2">After saving, test the OIDC discovery endpoint:</p>
+									<code class="d-block p-2 bg-secondary rounded">curl YOUR_ISSUER_URL/.well-known/openid-configuration</code>
+									<p class="card-text mt-3 mb-0">
+										<small class="text-muted">
+											For Dex, the issuer URL typically includes <code>/dex</code> at the end,
+											like <code>http://localhost:5556/dex</code>
+										</small>
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+	</body>
+	</html>
+}

@@ -1,0 +1,23 @@
+package views
+
+import "nexussds.com/oidctest/models"
+
+templ HelloContent(name string) {
+	<div class="row">
+		<div class="col-lg-8 mx-auto">
+			<div class="card shadow">
+				<div class="card-body p-5 text-center">
+					<h1 class="display-4 mb-4">Hello, { name }!</h1>
+					<p class="lead text-muted mb-3">This was rendered using Chi and Templ.</p>
+					<div class="alert alert-success" role="alert">
+						✅ You are now authenticated!
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+templ Hello(name string, user *models.User) {
+	@Layout(user, HelloContent(name))
+}

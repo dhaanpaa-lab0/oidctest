@@ -1,0 +1,66 @@
+package views
+
+import (
+	"nexussds.com/oidctest/models"
+	"fmt"
+	"sort"
+)
+
+templ ClaimsContent(claims map[string]interface{}) {
+	<div class="row">
+		<div class="col-lg-10 mx-auto">
+			<div class="card shadow">
+				<div class="card-header bg-primary">
+					<h1 class="h3 mb-0">OIDC Claims</h1>
+				</div>
+				<div class="card-body">
+					<p class="text-muted mb-4">Here are all the claims returned by your OIDC provider:</p>
+
+					<div class="table-responsive">
+						<table class="table table-hover">
+							<thead class="table-primary">
+								<tr>
+									<th style="width: 30%;">Claim</th>
+									<th style="width: 70%;">Value</th>
+								</tr>
+							</thead>
+							<tbody>
+								for key, value := range sortedClaims(claims) {
+									<tr>
+										<td class="font-monospace fw-bold">{ key }</td>
+										<td class="text-break font-monospace">{ formatValue(value) }</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+templ Claims(user *models.User, claims map[string]interface{}) {
+	@Layout(user, ClaimsContent(claims))
+}
+
+func sortedClaims(claims map[string]interface{}) []struct{ Key string; Value interface{} } {
+	keys := make([]string, 0, len(claims))
+	for k := range claims {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	result := make([]struct{ Key string; Value interface{} }, 0, len(keys))
+	for _, k := range keys {
+		result = append(result, struct{ Key string; Value interface{} }{k, claims[k]})
+	}
+	return result
+}
+
+func formatValue(v interface{}) string {
+	if v == nil {
+		return "null"
+	}
+	return fmt.Sprintf("%v", v)
+}
